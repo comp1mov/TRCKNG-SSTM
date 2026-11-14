@@ -1976,9 +1976,10 @@
     function getSupabaseConfig() {
       if (window.TRCKNG_DEMO) return { url: '', anonKey: '', table: SUPABASE_DEFAULT_TABLE };
       const baseConfig = window.TRCKNG_CONFIG || {};
+      const isV2 = window.TRCKNG_SURFACE === 'v2';
       return {
-        url: (trckngStorage.getItem(STORAGE_KEYS.SUPABASE_URL) || baseConfig.supabaseUrl || '').trim(),
-        anonKey: (trckngStorage.getItem(STORAGE_KEYS.SUPABASE_ANON_KEY) || baseConfig.supabaseAnonKey || '').trim(),
+        url: (isV2 ? baseConfig.supabaseUrl : trckngStorage.getItem(STORAGE_KEYS.SUPABASE_URL) || baseConfig.supabaseUrl || '').trim(),
+        anonKey: (isV2 ? baseConfig.supabaseAnonKey : trckngStorage.getItem(STORAGE_KEYS.SUPABASE_ANON_KEY) || baseConfig.supabaseAnonKey || '').trim(),
         table: (window.TRCKNG_CLOUD_TABLE || baseConfig.supabaseTable || SUPABASE_DEFAULT_TABLE).trim()
       };
     }

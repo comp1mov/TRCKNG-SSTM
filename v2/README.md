@@ -1,16 +1,16 @@
-# SSTM v2 / beta 0.11.1
+# SSTM v2 / beta 0.11.2
 
 [Current app](https://comp1mov.github.io/TRCKNG-SSTM/v2/?mode=account) · [Demo](https://comp1mov.github.io/TRCKNG-SSTM/v2/?mode=demo)
 
 ## Account and copy choice
 
-Use the existing email account. New accounts can create an empty field or load a v2 file. Returning devices load cloud records unless they have unsynchronized changes or a pending copy choice.
+Sign in with your existing email account. TRCKNG v2 keeps its records in a separate table. New accounts can create an empty field or load a v2 file. Returning devices load cloud records unless they have unsynchronized changes or a pending copy choice.
 
 When copies differ, Account immediately shows **Use this device** and **Use cloud copy**. Device replaces the cloud after confirmation using its freshly read revision; another write in between remains a conflict. Cloud replaces local records after confirmation. The overwritten copy is retained under This device → Download previous copy. This is one local recovery copy, not daily backups.
 
 **Download v2 file** includes all PINs, original histories, points/checkpoints, notes/tags, state vocabulary, modular sessions and stopwatch settings. **Import v2 file** validates and loads locally, pausing sync until you choose which copy to use, including after reload. Choose Use this device to send the imported data to the account; another device can then sync or choose Use cloud copy if it has its own changes.
 
-V1 import and daily cloud backup controls have been removed. Existing v1 records and database backups are not deleted. Device names are local preferences. No administrative credential or new database migration is needed.
+V1 import and daily cloud backup controls have been removed. Device names are local preferences. The v2 table and RPC are installed for the account; no administrative credential is shipped with the app.
 
 ## Points and the log
 
@@ -28,7 +28,7 @@ Phones use compact panels regardless of an old expanded preference. Open panels 
 
 Field, Log and Undo are always reachable at the bottom of the main screens. The undo caption names the number change and shows the current and restored values. It uses the existing numeric history in the selected PIN/week; it is not a general point or timer undo. Switching PIN or replacing a record invalidates a stale click. Reading the log hides field controls, leaving space for events; switching between its tabs preserves the reading position.
 
-Menu shows 0.11.1 and Reload. Reload preserves stored records and pending sync but warns about unsaved form text. Appearance/settings contains language, Night mode and the optional point prompt. Private labels and notes are not translated. V1 has only its separate legacy URL.
+Menu shows 0.11.2 and Reload. Reload preserves stored records and pending sync but warns about unsaved form text. Appearance/settings contains language, Night mode and the optional point prompt. Private labels and notes are not translated. V1 has only its separate legacy URL.
 
 ## Data and verification
 

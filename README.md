@@ -1,14 +1,14 @@
-# TRCKNG SSTM — v2 beta 0.11.1
+# TRCKNG SSTM — v2 beta 0.11.2
 
 A personal tracking field with timestamped points, notes, buttons and a shared event log.
 
 - **[Open the current app](https://comp1mov.github.io/TRCKNG-SSTM/v2/?mode=account)**
 - [Try the demo](https://comp1mov.github.io/TRCKNG-SSTM/v2/?mode=demo) — invented data, resets on reload.
-- [Legacy v1 archive](https://comp1mov.github.io/TRCKNG-SSTM/) — independent data, outside the v2 workflow.
+- The legacy v1 page remains available at the site root. Its old cloud account is retired.
 
 ## Daily use
 
-Sign in with your existing account. New accounts can create an empty field or load a v2 JSON file. START begins a cycle; + POINT saves a timestamp immediately. Add an optional thought or tags; start a new stage only when needed. Midnight does not reset the cycle.
+Sign in with your account. TRCKNG v2 records are stored separately from other app data. New accounts can create an empty field or load a v2 JSON file. START begins a cycle; + POINT saves a timestamp immediately. Add an optional thought or tags; start a new stage only when needed. Midnight does not reset the cycle.
 
 The bottom **Log** button opens events directly: cycle elapsed time on the left, event/note in the middle, actual device-local time on the right. Points, stages, states, tags, value changes, undo and recorded timer starts/stops appear together across all PINs. **Timeline** and **Statistics** are adjacent tabs. Statistics starts with weekly totals and a button filter; detailed tables and corrections are collapsed. Search, filters and Show earlier browse retained records without changing them.
 
@@ -26,7 +26,7 @@ GitHub Pages publishes the root of **main**. The old remote codex/v125-stabiliza
 
 V2 reuses root index.html, style.css, app.js, app-config.js and history-matrix.js. Preserve these shared dependencies when maintaining the v1 archive. V1 and v2 use separate data and worker caches. The local button-lab prototype is not included in this release.
 
-V2 uses trckng_v2_snapshots and revision-checked commit_trckng_v2. Version 0.11.1 works with the previously deployed RPC; no new migration or daily-backup table is needed. New installations use the published supabase/v2-isolation.sql and supabase/v2-modules.sql. Only public client configuration is shipped.
+V2 uses a separate trckng_v2_snapshots table and revision-checked commit_trckng_v2 RPC. The v1 page retains its legacy configuration. New installations use the published supabase/v2-isolation.sql and supabase/v2-modules.sql. Only public client configuration is shipped.
 
 ## Verification
 

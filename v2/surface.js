@@ -156,13 +156,13 @@
   }
   function setupUI() {
     const container = $('.container'), header = $('.header');
-    $('#infoModal .info-version').textContent = 'V2 / 0.11.1';
+    $('#infoModal .info-version').textContent = 'V2 / 0.11.2';
     $('#infoModal').querySelectorAll('.info-section').forEach(section => section.remove());
     const about = document.createElement('p'); about.className = 'info-text';
     about.textContent = 'Лог внизу экрана открывает события, таймлинию и статистику. Рядом находится отмена числового изменения. Аккаунт: выбор копии и перенос файла v2.';
     $('#infoModal .info-header').after(about);
     const head = document.createElement('div'); head.className = 'surface-head';
-    head.innerHTML = '<a class="surface-brand" href="../">SSTM <small>v2 / 0.11.1</small></a><span class="surface-time">ТВОЁ ПОЛЕ</span><button id="surfaceAccount" type="button">ВОЙТИ</button><button id="surfaceMenuButton" type="button" aria-expanded="false" aria-controls="surfaceMenu">МЕНЮ</button><button id="surfacePanelToggle" type="button" aria-expanded="true" aria-label="Свернуть панели">⌃</button>';
+    head.innerHTML = '<a class="surface-brand" href="../">SSTM <small>v2 / 0.11.2</small></a><span class="surface-time">ТВОЁ ПОЛЕ</span><button id="surfaceAccount" type="button">ВОЙТИ</button><button id="surfaceMenuButton" type="button" aria-expanded="false" aria-controls="surfaceMenu">МЕНЮ</button><button id="surfacePanelToggle" type="button" aria-expanded="true" aria-label="Свернуть панели">⌃</button>';
     header.prepend(head);
     $('.surface-brand').href = demo ? demoUrl() : accountUrl();
     $('.surface-brand').addEventListener('click', event => {
@@ -267,6 +267,14 @@
   async function boot() {
     window.TRCKNG_SURFACE = 'v2';
     await loadScript('../app-config.js');
+    // V2 uses its own table and Auth project. Keep the legacy v1 config
+    // in app-config.js untouched.
+    window.TRCKNG_CONFIG = {
+      ...window.TRCKNG_CONFIG,
+      supabaseUrl: 'https://izlobvyjebosliuazpdn.supabase.co',
+      supabaseAnonKey: 'sb_publishable_riqW-KNvld-qMMti2SulXQ_RzxRdFwE',
+      supabaseTable: 'trckng_v2_snapshots',
+    };
     await loadScript('./modules.js'); await loadScript('./state-catalog.js'); await loadScript('./moments.js'); await loadScript('./stopwatch.js'); await loadScript('./unit-recency.js'); await loadScript('./data.js');
     // Explicit demo links never initialize Auth or read an existing session.
     // For an ordinary first visit, the SDK decides whether this is a returning account.
@@ -274,8 +282,8 @@
       try {
         await loadScript('./vendor/supabase-2.116.0.js');
         const config = window.TRCKNG_CONFIG || {};
-        const projectUrl = localStorage.getItem('trckng_sstm_supabase_url') || config.supabaseUrl;
-        const key = localStorage.getItem('trckng_sstm_supabase_anon_key') || config.supabaseAnonKey;
+        const projectUrl = config.supabaseUrl;
+        const key = config.supabaseAnonKey;
         const table = config.supabaseTable || 'trckng_snapshots';
         if (projectUrl && key) {
           const client = window.supabase.createClient(projectUrl.trim(), key.trim(), { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
