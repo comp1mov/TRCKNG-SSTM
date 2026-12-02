@@ -1,0 +1,8 @@
+# GitHub Pages serves the application and its licensed runtime assets.
+exclude:
+  - "*.md"
+  - "**/*.md"
+  - tests
+  - supabase
+  - dev-server.mjs
+  - .editorconfig

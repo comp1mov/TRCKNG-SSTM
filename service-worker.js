@@ -57,8 +57,8 @@ self.addEventListener('fetch', event => {
 
   const requestUrl = new URL(event.request.url);
   const isSameOrigin = requestUrl.origin === self.location.origin;
-  // The parallel v2 shell owns its requests and caches.
-  if (isSameOrigin && requestUrl.pathname.startsWith('/TRCKNG-SSTM/v2/')) return;
+  // Each standalone app owns its navigation fallback and offline assets.
+  if (isSameOrigin && /^\/TRCKNG-SSTM\/(v2|pointwatch)(\/|$)/.test(requestUrl.pathname)) return;
   const shouldUseNetworkFirst =
     isSameOrigin &&
     (event.request.mode === 'navigate' || networkFirstPaths.has(requestUrl.pathname));

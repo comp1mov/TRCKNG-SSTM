@@ -4,7 +4,7 @@ const assets = ['./', './index.html', './surface.css', './surface.js', './mobile
   './calendar-model.js', './calendar.js', './calendar.css', './translations.js', './i18n.js', './state-catalog.js', './readability.js', './chrome.js', './quick-actions.js', './simple-stats.js', './fonts/JetBrainsMono-Regular.woff2',
   './typography.css', './signals.css', './medium.js', './signals-model.js', './signals.js',
   './fonts/RobotoMono-Regular.ttf', './fonts/RobotoMono-Medium.ttf', './fonts/RobotoDigits-Regular.ttf', './fonts/RobotoDigits-Medium.ttf', './fonts/RobotoMono-OFL.txt', './fonts/Roboto-OFL.txt',
-  './points-lab.html', './style.css', './model.js', './store.js', './app.js',
+  './points-lab.html', './style.css', './model.js', './store.js', './app.js', './auth-config.js',
   '../index.html', '../style.css', '../app-config.js', '../app.js', '../history-matrix.js'];
 const localAssets = new Set(assets.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', event => {

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101211">
+  <title>PointWatch · ToolLab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="watch.css">
+  <script defer src="../v2/auth-config.js"></script>
+  <script defer src="../v2/vendor/supabase-2.116.0.js"></script>
+  <script defer src="store.js"></script>
+  <script defer src="cloud.js"></script>
+  <script defer src="watch.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><i class="mark" aria-hidden="true"></i>PointWatch</h1>
+      <button id="history-toggle" class="quiet" aria-controls="history" aria-expanded="false">History</button>
+    </header>
+    <section id="watch" aria-label="Stopwatch">
+      <div class="instrument">
+        <div class="instrument-top"><span id="state">Ready</span>
+          <div class="color-control">
+            <button id="color-toggle" aria-label="Choose point color" aria-expanded="false" aria-controls="palette"><span></span></button>
+            <div id="palette" role="group" aria-label="Point colors" hidden></div>
+          </div>
+        </div>
+        <div id="clock" role="timer" aria-live="off" aria-label="Elapsed time"><span id="whole">00:00</span><span id="fraction">.00</span></div>
+        <div class="controls">
+          <button id="point" disabled>Point</button><button id="transport" disabled>Start</button>
+        </div>
+      </div>
+      <section class="records" aria-labelledby="points-title">
+        <div class="list-head"><h2 id="points-title">Points</h2><span id="point-count">00</span></div>
+        <ul id="points"></ul>
+        <p id="empty-points" class="empty">No points yet.</p>
+      </section>
+    </section>
+    <section id="history" aria-labelledby="history-title" hidden>
+      <div class="list-head"><h2 id="history-title">History</h2><span id="history-count"></span></div>
+      <div id="sessions"></div><p id="empty-history" class="empty">Completed sessions appear here after Restart.</p>
+    </section>
+    <p id="notice" role="status" hidden></p>
+    <footer><small>ToolLab <span>/</span> 0.1.0</small><button class="text-button" id="account-toggle" aria-controls="account" aria-expanded="false">On this device</button></footer>
+    <section id="account" aria-label="Account" hidden>
+      <p id="account-info"></p>
+      <a id="sign-in" href="../v2/?mode=account" target="_blank" rel="noopener">Open Tracking System to sign in ↗</a>
+      <button id="switch-space" class="quiet" hidden></button>
+      <button id="review-import" class="quiet" hidden>Add local recordings…</button>
+      <button id="sync" class="quiet" hidden>Sync history</button>
+    </section>
+    <section id="transfer" aria-label="Local recordings" hidden>
+      <p id="transfer-info">Add this device’s local recordings to your account?</p>
+      <button id="import" class="quiet">Add to account</button>
+      <button id="keep" class="text-button">Keep on device</button>
+    </section>
+  </main>
+</body>
+</html>

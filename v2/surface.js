@@ -266,13 +266,12 @@
   }
   async function boot() {
     window.TRCKNG_SURFACE = 'v2';
-    await loadScript('../app-config.js');
+    await Promise.all([loadScript('../app-config.js'), loadScript('./auth-config.js')]);
     // V2 uses its own table and Auth project. Keep the legacy v1 config
     // in app-config.js untouched.
     window.TRCKNG_CONFIG = {
       ...window.TRCKNG_CONFIG,
-      supabaseUrl: 'https://izlobvyjebosliuazpdn.supabase.co',
-      supabaseAnonKey: 'sb_publishable_riqW-KNvld-qMMti2SulXQ_RzxRdFwE',
+      ...window.TrackingAuthConfig,
       supabaseTable: 'trckng_v2_snapshots',
     };
     await loadScript('./modules.js'); await loadScript('./state-catalog.js'); await loadScript('./moments.js'); await loadScript('./stopwatch.js'); await loadScript('./unit-recency.js'); await loadScript('./data.js');
