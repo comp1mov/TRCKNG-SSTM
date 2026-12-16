@@ -11,6 +11,10 @@
   ];
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('pointwatch-device-changes') : null;
   const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const ticks = Array.from({ length: 60 }, () => document.createElement('i'));
+  $('seconds').append(...ticks);
+  let currentTick = null;
   let user = null, owner = guest, state = null, cloudAvailable = true;
   let historyOpen = false, loadVersion = 0, historyVersion = 0, frame = 0;
   let editing = null, drawnPoints = '', syncStatus = '', syncJob = null, syncAgain = false;
@@ -32,11 +36,20 @@
   }
   function tick() {
     cancelAnimationFrame(frame);
-    const value = time(store.elapsed(state?.active, Date.now()));
+    const elapsed = store.elapsed(state?.active, Date.now());
+    const value = time(elapsed);
     const split = value.lastIndexOf('.');
-    $('whole').textContent = value.slice(0, split);
+    const whole = value.slice(0, split);
+    if ($('whole').textContent !== whole) $('whole').textContent = whole;
     $('fraction').textContent = value.slice(split);
+    const nextTick = state?.active ? ticks[Math.floor(elapsed / 1000) % 60] : null;
+    if (currentTick !== nextTick) {
+      currentTick?.classList.remove('lit');
+      nextTick?.classList.add('lit');
+      currentTick = nextTick;
+    }
     $('clock').classList.toggle('long', split > 5);
+    $('clock').classList.toggle('extended', split > 8);
     if (!historyOpen && !document.hidden && store.phase(state?.active) === 'running') frame = requestAnimationFrame(tick);
   }
   function applyColor(color) {
@@ -83,20 +96,24 @@
     };
     return li;
   }
-  function render() {
+  function render(previous = state) {
     const phase = store.phase(state?.active);
     document.body.dataset.phase = phase;
     $('state').textContent = { idle: 'Ready', running: 'Running', paused: 'Paused' }[phase];
-    $('transport').textContent = { idle: 'Start', running: 'Stop', paused: 'Continue' }[phase];
+    $('transport-label').textContent = { idle: 'Start', running: 'Stop', paused: 'Continue' }[phase];
     $('transport').disabled = !state;
-    $('point').textContent = phase === 'paused' ? 'Restart' : 'Point';
+    $('point-label').textContent = phase === 'paused' ? 'Restart' : 'Point';
     $('point').disabled = !state || phase === 'idle';
     $('color-toggle').disabled = !state;
     applyColor(state?.color || colors[0][1]);
     const points = state?.active?.points || [];
     const key = JSON.stringify([state?.active?.id, points]);
     if (key !== drawnPoints && !editing) {
-      $('points').replaceChildren(...points.slice().reverse().map(p => rowFor(p, true)));
+      const rows = points.slice().reverse().map(p => rowFor(p, true));
+      if (previous?.active && previous.active.id === state?.active?.id && points.length > previous.active.points.length) {
+        rows[0].classList.add('just-recorded');
+      }
+      $('points').replaceChildren(...rows);
       drawnPoints = key;
     }
     $('point-count').textContent = pad(points.length);
@@ -108,8 +125,9 @@
     try {
       const value = await store.getWatch(owner);
       if (version !== loadVersion) return;
+      const previous = state;
       state = value;
-      render();
+      render(previous);
     } catch { notice('Device storage is unavailable. Allow site storage and reload to record.'); }
   }
   async function change(command, data = {}) {
@@ -128,18 +146,40 @@
     } catch { notice('Could not save this change on this device. Your previous recording is still available.'); }
   }
   function bindKey(button, press) {
-    let touch = null, handledTouch = false;
+    let pointer = null, handledTouch = false, releaseTimer;
+    function release() {
+      pointer = null;
+      clearTimeout(releaseTimer);
+      button.classList.remove('pressed');
+    }
     button.onpointerdown = e => {
+      if (button.disabled || !e.isPrimary || e.button !== 0) return;
+      clearTimeout(releaseTimer);
       handledTouch = false;
-      touch = e.isPrimary && e.pointerType === 'touch' ? e.pointerId : null;
+      pointer = e.pointerId;
+      button.classList.add('pressed');
     };
-    button.onpointercancel = () => { touch = null; };
+    button.onpointercancel = release;
+    button.onpointerleave = e => {
+      if (pointer === e.pointerId && e.pointerType !== 'touch') release();
+    };
+    window.addEventListener('blur', release);
     button.onpointerup = e => {
-      if (touch !== e.pointerId) return;
-      touch = null;
-      if (!button.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
-      handledTouch = true;
+      if (pointer !== e.pointerId) return;
+      pointer = null;
+      // Suppress the synthetic click even if a touch ends outside the key.
+      handledTouch = e.pointerType === 'touch';
+      if (button.disabled || !button.contains(document.elementFromPoint(e.clientX, e.clientY))) {
+        release();
+        return;
+      }
+      // Make even a down/up pair in one frame visible. Recording never waits for the light.
+      releaseTimer = setTimeout(release, 45);
+      if (!handledTouch) return;
       press();
+      if (!reducedMotion.matches) {
+        try { navigator.vibrate?.(10); } catch { /* Optional hardware feedback. */ }
+      }
     };
     button.onclick = e => { if (!handledTouch || e.detail === 0) press(); };
   }
