@@ -145,8 +145,40 @@
       }
     } catch { notice('Could not save this change on this device. Your previous recording is still available.'); }
   }
+  const reboundCurve = 'cubic-bezier(.22, .61, .36, 1)';
   function bindKey(button, press) {
+    const face = button.querySelector('.face');
+    const flash = button.querySelector('.flash');
+    let feedback = [];
     let pointer = null, handledTouch = false, releaseTimer;
+    function clearFeedback() {
+      for (const animation of feedback) animation.cancel();
+      feedback = [];
+    }
+    function strike() {
+      press();
+      if (reducedMotion.matches || !face.animate) return;
+      clearFeedback();
+      flash.style.backgroundColor = state.color;
+      // The original tracking pad has a shorter rebound than its light decay.
+      // Only the face moves, so another hit can immediately retrigger both.
+      feedback = [
+        face.animate([
+          { transform: 'translateY(3px) scale(.988)', filter: 'brightness(1)', easing: reboundCurve },
+          { transform: 'scale(.96)', filter: 'brightness(1.6)', offset: .3, easing: reboundCurve },
+          { transform: 'scale(1)', filter: 'brightness(1.05)' }
+        ], 1200),
+        flash.animate([
+          { opacity: 1, easing: 'ease-out' },
+          { opacity: .95, offset: .1, easing: 'ease-out' },
+          { opacity: .7, offset: .3, easing: 'ease-out' },
+          { opacity: 0 }
+        ], 1500),
+        // A lit key can become the dark Stop key while the flash is still bright.
+        face.animate({ color: ['#0c100b', '#0c100b'] }, 680)
+      ];
+    }
+    reducedMotion.addEventListener('change', clearFeedback);
     function release() {
       pointer = null;
       clearTimeout(releaseTimer);
@@ -154,6 +186,7 @@
     }
     button.onpointerdown = e => {
       if (button.disabled || !e.isPrimary || e.button !== 0) return;
+      clearFeedback();
       clearTimeout(releaseTimer);
       handledTouch = false;
       pointer = e.pointerId;
@@ -176,12 +209,15 @@
       // Make even a down/up pair in one frame visible. Recording never waits for the light.
       releaseTimer = setTimeout(release, 45);
       if (!handledTouch) return;
-      press();
+      strike();
       if (!reducedMotion.matches) {
         try { navigator.vibrate?.(10); } catch { /* Optional hardware feedback. */ }
       }
     };
-    button.onclick = e => { if (!handledTouch || e.detail === 0) press(); };
+    button.onclick = e => {
+      if (e.detail === 0) press();
+      else if (!handledTouch) strike();
+    };
   }
   bindKey($('transport'), () => change({ idle: 'start', running: 'stop', paused: 'continue' }[store.phase(state?.active)]));
   bindKey($('point'), () => change(store.phase(state?.active) === 'paused' ? 'restart' : 'point'));

@@ -239,6 +239,7 @@ h1 {
 }
 .face {
   position: absolute;
+  isolation: isolate;
   inset: 0 0 3px;
   display: flex;
   align-items: center;
@@ -252,6 +253,15 @@ h1 {
   box-shadow: inset 0 1px #ffffff2a, inset 0 -1px #ffffff0a, 0 3px #121214;
   transition: transform var(--release);
   pointer-events: none;
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  /* Preserve the selected hue as the already illuminated face brightens. */
+  filter: saturate(2.1) brightness(.87);
+  box-shadow: inset 0 1px #ffffffa0, inset 0 -3px 10px #0001;
 }
 .face::before {
   content: "";
