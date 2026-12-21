@@ -20,6 +20,18 @@
   let editing = null, drawnPoints = '', syncStatus = '', syncJob = null, syncAgain = false;
   let skipImport = new Set();
   const pad = n => String(n).padStart(2, '0');
+  let clockTimer;
+  function localTime(date) {
+    return [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(':');
+  }
+  function updateWallClock() {
+    clearTimeout(clockTimer);
+    if (document.hidden) return;
+    const now = new Date();
+    $('wall-clock').textContent = localTime(now);
+    $('wall-clock').dateTime = now.toISOString();
+    clockTimer = setTimeout(updateWallClock, 1000 - now.getMilliseconds());
+  }
   function time(ms) {
     const total = Math.floor(ms / 1000);
     const hours = Math.floor(total / 3600);
@@ -66,7 +78,17 @@
     const elapsed = document.createElement('span');
     elapsed.className = 'elapsed';
     elapsed.textContent = time(point.elapsed);
-    li.append(name, elapsed);
+    const marked = new Date(point.at);
+    const stamp = document.createElement('time');
+    stamp.className = 'point-time';
+    stamp.dateTime = marked.toISOString();
+    stamp.textContent = localTime(marked);
+    stamp.title = 'Local time · ' + marked.toLocaleString();
+    elapsed.title = 'Elapsed time';
+    const times = document.createElement('span');
+    times.className = 'point-times';
+    times.append(elapsed, stamp);
+    li.append(name, times);
     if (allowEdit) name.onclick = () => {
       const atOwner = owner, id = state.active.id;
       const input = document.createElement('input');
@@ -82,7 +104,7 @@
         editing = null;
         input.replaceWith(name);
         if (save && atOwner === owner && input.value !== point.name) {
-          change('rename', { id, name: input.value, number: point.number });
+          change('rename', { id, name: input.value, number: point.number, at: point.at });
         } else if (state) render();
       }
       input.onblur = () => finish(true);
@@ -421,10 +443,12 @@
     updateAccount();
   };
   document.addEventListener('visibilitychange', () => {
+    updateWallClock();
     tick();
     if (!document.hidden) { loadWatch(); if (owner !== guest) requestSync(); }
   });
   window.addEventListener('online', requestSync);
+  updateWallClock();
   loadWatch();
   try {
     cloudAvailable = WatchCloud.connect(account => {

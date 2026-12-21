@@ -1,6 +1,6 @@
 'use strict';
-const cacheName = 'toollab-pointwatch-0.2.1';
-const assets = ['./', './index.html', './watch.css?v=0.2.1', './store.js', './cloud.js', './watch.js?v=0.2.1',
+const cacheName = 'toollab-pointwatch-0.3.0';
+const assets = ['./', './index.html', './watch.css?v=0.3.0', './store.js?v=0.3.0', './cloud.js', './watch.js?v=0.3.0',
   '../v2/auth-config.js', '../v2/vendor/supabase-2.116.0.js', '../v2/fonts/RobotoMono-Medium.ttf',
   '../v2/fonts/RobotoDigits-Medium.ttf'];
 const shell = new Set(assets.map(asset => new URL(asset, self.registration.scope).href));

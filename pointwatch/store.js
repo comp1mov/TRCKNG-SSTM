@@ -47,6 +47,11 @@ const WatchStore = (() => {
     if (!active) return 'idle';
     return active.runSince === null ? 'paused' : 'running';
   }
+  function addPoint(active, color, now, label) {
+    const number = active.points.length + 1;
+    active.points.push({ number, name: label ?? 'Point ' + number, color, elapsed: elapsed(active, now), at: now });
+    return number;
+  }
   function getWatch(owner) {
     return transaction('readonly', watches => watch(watches, owner));
   }
@@ -65,27 +70,36 @@ const WatchStore = (() => {
       if (command !== 'color' && options.id !== (active?.id ?? null)) return state;
       switch (command) {
         case 'start':
-          if (!active) state.active = { id: crypto.randomUUID(), start: now, runSince: now, bank: 0, points: [] };
+          if (!active) {
+            state.active = { id: crypto.randomUUID(), start: now, runSince: now, bank: 0, points: [] };
+            addPoint(state.active, state.color, now, 'Start');
+          }
           break;
         case 'stop':
           if (phase(active) === 'running') {
             active.bank = elapsed(active, now);
             active.runSince = null;
             active.stopped = now;
+            active.endPoint = addPoint(active, state.color, now, 'Stop');
           }
           break;
         case 'continue':
-          if (phase(active) === 'paused') active.runSince = now;
+          if (phase(active) === 'paused') {
+            if (active.endPoint !== undefined) {
+              active.points.pop();
+              delete active.endPoint;
+            }
+            active.runSince = now;
+          }
           break;
         case 'point':
-          if (phase(active) === 'running') {
-            const number = active.points.length + 1;
-            active.points.push({ number, name: 'Point ' + number, color: state.color, elapsed: elapsed(active, now), at: now });
-          }
+          if (phase(active) === 'running') addPoint(active, state.color, now);
           break;
         case 'rename': {
           const point = active?.points.find(p => p.number === options.number);
-          if (point) point.name = options.name.trim().slice(0, 160) || 'Point ' + point.number;
+          if (point && (options.at === undefined || point.at === options.at)) {
+            point.name = options.name.trim().slice(0, 160) || 'Point ' + point.number;
+          }
           break;
         }
         case 'color': state.color = options.color; break;

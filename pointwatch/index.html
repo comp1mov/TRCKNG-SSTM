@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#000000">
   <title>PointWatch · ToolLab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="watch.css?v=0.2.1">
+  <link rel="stylesheet" href="watch.css?v=0.3.0">
   <script defer src="../v2/auth-config.js"></script>
   <script defer src="../v2/vendor/supabase-2.116.0.js"></script>
-  <script defer src="store.js"></script>
+  <script defer src="store.js?v=0.3.0"></script>
   <script defer src="cloud.js"></script>
-  <script defer src="watch.js?v=0.2.1"></script>
+  <script defer src="watch.js?v=0.3.0"></script>
 </head>
 <body>
   <main>
@@ -22,6 +22,7 @@
     <section id="watch" aria-label="Stopwatch">
       <div class="instrument">
         <div class="instrument-top"><span id="state">Ready</span>
+          <time id="wall-clock" aria-label="Local time" title="Local time"></time>
           <div class="color-control">
             <button id="color-toggle" aria-label="Choose point color" aria-expanded="false" aria-controls="palette"><span></span></button>
             <div id="palette" role="group" aria-label="Point colors" hidden></div>
@@ -51,7 +52,7 @@
       <div id="sessions"></div><p id="empty-history" class="empty">Completed sessions appear here after Restart.</p>
     </section>
     <p id="notice" role="status" hidden></p>
-    <footer><small>ToolLab <span>/</span> 0.2.1</small><button class="text-button" id="account-toggle" aria-controls="account" aria-expanded="false">On this device</button></footer>
+    <footer><small>ToolLab <span>/</span> 0.3.0</small><button class="text-button" id="account-toggle" aria-controls="account" aria-expanded="false">On this device</button></footer>
     <section id="account" aria-label="Account" hidden>
       <p id="account-info"></p>
       <a id="sign-in" href="../v2/?mode=account" target="_blank" rel="noopener">Open Tracking System to sign in ↗</a>
